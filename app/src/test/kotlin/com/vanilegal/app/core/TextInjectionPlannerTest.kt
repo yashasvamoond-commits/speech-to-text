@@ -13,7 +13,7 @@ class TextInjectionPlannerTest {
         assertEquals("न्यायालय माननीय भादरा", plan.replacement)
         assertEquals("न्यायालय", plan.before)
         assertEquals(" भादरा", plan.after)
-        assertEquals(plan.replacement.length, plan.insertionEnd)
+        assertEquals(8 + " माननीय".length, plan.insertionEnd)
     }
 
     @Test
@@ -27,10 +27,10 @@ class TextInjectionPlannerTest {
     @Test
     fun `normalizes reversed and invalid selections`() {
         val plan = TextInjectionPlanner.plan("abc", 3, 1, "X")
-        assertEquals("aXbc", plan.replacement)
+        assertEquals("aX", plan.replacement)
 
         val clamped = TextInjectionPlanner.plan("abc", -10, 99, "!")
-        assertEquals("abc!", clamped.replacement)
+        assertEquals("!", clamped.replacement)
     }
 
     @Test
