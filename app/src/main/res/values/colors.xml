@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_indigo">#25356B</color>
+    <color name="brand_saffron">#D9822B</color>
+    <color name="brand_ivory">#FBF8F2</color>
+    <color name="launcher_background">#25356B</color>
+    <color name="splash_background">#FBF8F2</color>
+</resources>
