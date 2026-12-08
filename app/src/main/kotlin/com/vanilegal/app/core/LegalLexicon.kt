@@ -93,6 +93,14 @@ object LegalLexicon {
         "अतः प्रार्थना है",
     )
 
+    val commonPunctuationAnchors: List<String> = listOf(
+        "पूर्ण विराम",
+        "अल्प विराम",
+        "कॉमा",
+        "नई लाइन",
+        "पैरा चेंज",
+    )
+
     val builtInAnchors: List<String> = buildList {
         addAll(courtHeaders)
         addAll(authenticTerms)

@@ -65,9 +65,9 @@ app/src/main/
 │       ├── VaniLegalApp.kt
 │       ├── MainViewModel.kt
 │       ├── components/
-│   │   ├── overlay/FloatingOverlayContent.kt
-│   │   ├── screens/
-│   │   └── theme/
+│       ├── overlay/FloatingOverlayContent.kt
+│       ├── screens/
+│       └── theme/
 ├── res/xml/accessibility_service_config.xml
 └── res/values*/…
 app/src/test/kotlin/com/vanilegal/app/
@@ -136,7 +136,7 @@ If refinement fails or its key is missing, VaniLegal inserts the raw transcript 
 - The overlay is deliberately **not focusable**. Tapping its controls does not dismiss the target app's soft keyboard or cursor.
 - The overlay mode menu also uses a non-focusable popup for the same reason.
 - Standard `EditText` and WebView editors normally support direct cursor insertion.
-- WPS Office, Microsoft Word, and some custom document renderers do not expose a conventional editable node. VaniLegal then copies the text and attempts Android's global paste action or the focused node's paste action. If the OS/app blocks both, the overlay keeps a **Paste now** button.
+- WPS Office, Microsoft Word, and some custom document renderers do not expose a conventional editable node. VaniLegal then copies the text and attempts the focused node's paste action. If the OS/app blocks it, the overlay keeps a **Paste now** button for a one-tap retry after you return to the document.
 - Android restricts background clipboard access. If clipboard fallback is denied, direct accessibility insertion remains the preferred path; the overlay reports the failure instead of silently claiming success.
 - Undo is intentionally limited to the latest direct insertion whose field and text are unchanged. Clipboard-paste fallback should be undone in the target app.
 - Do not disable the battery restriction for reliable long dictation sessions on OEM tablets.

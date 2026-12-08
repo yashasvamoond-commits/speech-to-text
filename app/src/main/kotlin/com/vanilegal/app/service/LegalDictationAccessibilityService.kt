@@ -28,8 +28,9 @@ sealed interface InjectionOutcome {
  * System-wide cursor-aware text injection.
  *
  * Fast path: splice focused EditText/WebView text and restore the selection with
- * ACTION_SET_TEXT. Fallback: clipboard plus global/node paste for custom document canvases
- * such as WPS Office and Microsoft Word. No key injection or INJECT_EVENTS permission is used.
+ * ACTION_SET_TEXT. Fallback: clipboard plus focused-node paste, with a one-tap retry in the
+ * overlay for custom document canvases such as WPS Office and Microsoft Word. No key
+ * injection or INJECT_EVENTS permission is used.
  */
 class LegalDictationAccessibilityService : AccessibilityService() {
 

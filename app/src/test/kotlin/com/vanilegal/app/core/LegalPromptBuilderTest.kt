@@ -26,6 +26,8 @@ class LegalPromptBuilderTest {
         val prompt = LegalPromptBuilder.systemPrompt(DictationMode.GENERAL_HINDI, "")
         assertTrue(prompt.contains("MODE: General Hindi"))
         assertTrue(prompt.contains("do not force legal register"))
+        assertFalse(prompt.contains("APPROVED AUTHENTIC VOCABULARY"))
+        assertFalse(prompt.contains("बिनाए मुखासमत"))
     }
 
     @Test

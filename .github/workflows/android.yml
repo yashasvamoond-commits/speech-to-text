@@ -7,7 +7,11 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: android-ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -44,38 +48,16 @@ jobs:
           path: build-output.txt
           if-no-files-found: ignore
 
-      - name: Publish failure diagnostics
-        if: failure()
-        env:
-          GH_TOKEN: ${{ github.token }}
-          COMMIT_SHA: ${{ github.sha }}
-        run: |
-          python3 - <<'PY'
-          import json, os, urllib.request
-          from pathlib import Path
-          log = Path("build-output.txt").read_text(errors="replace") if Path("build-output.txt").exists() else "No build log"
-          lint_path = Path("app/build/reports/lint-results-debug.txt")
-          lint = lint_path.read_text(errors="replace") if lint_path.exists() else ""
-          combined = (lint[-30000:] + "\n\n--- BUILD LOG ---\n" + log[-30000:]) if lint else log[-60000:]
-          body = "CI compiler diagnostics (temporary):\n```text\n" + combined + "\n```"
-          repo = os.environ["GITHUB_REPOSITORY"]
-          sha = os.environ["COMMIT_SHA"]
-          request = urllib.request.Request(
-              f"https://api.github.com/repos/{repo}/commits/{sha}/comments",
-              data=json.dumps({"body": body}).encode(),
-              headers={
-                  "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
-                  "Accept": "application/vnd.github+json",
-                  "Content-Type": "application/json",
-                  "User-Agent": "VaniLegal-CI",
-              },
-              method="POST",
-          )
-          with urllib.request.urlopen(request, timeout=30) as response:
-              print(response.status)
-          PY
+      - name: Upload lint report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: VaniLegal-lint-report
+          path: app/build/reports/lint-results-debug.*
+          if-no-files-found: ignore
 
       - name: Upload debug APK
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: VaniLegal-debug-apk
@@ -83,6 +65,7 @@ jobs:
           if-no-files-found: error
 
       - name: Upload test reports
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: VaniLegal-test-reports
