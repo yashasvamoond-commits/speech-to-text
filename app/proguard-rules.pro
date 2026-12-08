@@ -5,6 +5,8 @@
 }
 -dontwarn org.codehaus.mojo.animal_sniffer.IgnoreJRERequirement
 -dontwarn javax.annotation.**
+# Tink references Error Prone annotations that are compile-time only.
+-dontwarn com.google.errorprone.annotations.**
 -keep class com.vanilegal.app.data.remote.** { *; }
 -keepclassmembers class com.vanilegal.app.data.remote.** {
     <init>(...);
