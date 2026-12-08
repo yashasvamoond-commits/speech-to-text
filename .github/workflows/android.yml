@@ -44,6 +44,34 @@ jobs:
           path: build-output.txt
           if-no-files-found: ignore
 
+      - name: Publish failure diagnostics
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          from pathlib import Path
+          log = Path("build-output.txt").read_text(errors="replace") if Path("build-output.txt").exists() else "No build log"
+          body = "CI compiler diagnostics (temporary):\n```text\n" + log[-60000:] + "\n```"
+          repo = os.environ["GITHUB_REPOSITORY"]
+          sha = os.environ["COMMIT_SHA"]
+          request = urllib.request.Request(
+              f"https://api.github.com/repos/{repo}/commits/{sha}/comments",
+              data=json.dumps({"body": body}).encode(),
+              headers={
+                  "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+                  "Accept": "application/vnd.github+json",
+                  "Content-Type": "application/json",
+                  "User-Agent": "VaniLegal-CI",
+              },
+              method="POST",
+          )
+          with urllib.request.urlopen(request, timeout=30) as response:
+              print(response.status)
+          PY
+
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
