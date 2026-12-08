@@ -54,7 +54,10 @@ jobs:
           import json, os, urllib.request
           from pathlib import Path
           log = Path("build-output.txt").read_text(errors="replace") if Path("build-output.txt").exists() else "No build log"
-          body = "CI compiler diagnostics (temporary):\n```text\n" + log[-60000:] + "\n```"
+          lint_path = Path("app/build/reports/lint-results-debug.txt")
+          lint = lint_path.read_text(errors="replace") if lint_path.exists() else ""
+          combined = (lint[-30000:] + "\n\n--- BUILD LOG ---\n" + log[-30000:]) if lint else log[-60000:]
+          body = "CI compiler diagnostics (temporary):\n```text\n" + combined + "\n```"
           repo = os.environ["GITHUB_REPOSITORY"]
           sha = os.environ["COMMIT_SHA"]
           request = urllib.request.Request(
