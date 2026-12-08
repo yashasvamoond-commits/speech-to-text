@@ -42,7 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.vanilegal.app.R
 import com.vanilegal.app.data.model.AppSettings
-import com.vanilegal.app.ui.MainViewModel.PermissionStatus
+import com.vanilegal.app.ui.PermissionStatus
 import com.vanilegal.app.ui.components.PermissionStepCard
 
 @OptIn(ExperimentalMaterial3Api::class)

@@ -5,7 +5,7 @@ import com.vanilegal.app.data.model.DictationMode
 /** Builds the bounded, deterministic prompts used by both pipeline stages. */
 object LegalPromptBuilder {
 
-    private const val ZERO_HALLUCINATION_RULE = """
+    private val ZERO_HALLUCINATION_RULE = """
         ABSOLUTE DICTATION CONTRACT
         - You are a formatter, not an author. Only correct phonetic transcription errors, apply approved legal spellings, and insert punctuation.
         - NEVER add facts, names, dates, allegations, citations, headings, arguments, or sentences that the speaker did not say.
@@ -15,7 +15,7 @@ object LegalPromptBuilder {
         - Return only the final dictated text. No markdown fences, commentary, labels, or explanations.
     """.trimIndent()
 
-    private const val ORTHOGRAPHY_RULE = """
+    private val ORTHOGRAPHY_RULE = """
         RAJASTHAN COURT ORTHOGRAPHY
         - Use authentic Urdu-Hindi court vocabulary below. Never replace it with textbook/Sanskritized Hindi.
         - Apply a lexicon correction only when the dictated word clearly corresponds to that term.
@@ -24,7 +24,7 @@ object LegalPromptBuilder {
         - Use the danda (।) for a full stop, comma for अल्प विराम, and em dash only where spoken punctuation requires it.
     """.trimIndent()
 
-    private const val FORMATTING_RULE = """
+    private val FORMATTING_RULE = """
         SPOKEN FORMATTING COMMANDS
         - "पैरा नंबर एक" / numbered-paragraph commands become a newline followed by the number and a dot, for example \n1.
         - "मद संख्या दो" becomes \n2. (map spoken Hindi number words one through twenty to standard numerals).

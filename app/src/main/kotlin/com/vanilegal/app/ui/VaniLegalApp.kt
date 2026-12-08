@@ -43,7 +43,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.vanilegal.app.R
-import com.vanilegal.app.ui.MainViewModel.PermissionStatus
 import com.vanilegal.app.ui.screens.DashboardScreen
 import com.vanilegal.app.ui.screens.DictionaryScreen
 import com.vanilegal.app.ui.screens.SetupScreen

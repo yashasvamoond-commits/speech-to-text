@@ -61,8 +61,9 @@ import com.vanilegal.app.data.model.DictationMode
 import com.vanilegal.app.data.model.LlmProvider
 import com.vanilegal.app.data.model.SttProvider
 import com.vanilegal.app.ui.AssistantStartResult
+import com.vanilegal.app.ui.ApiKeyField
 import com.vanilegal.app.ui.MainViewModel
-import com.vanilegal.app.ui.MainViewModel.PermissionStatus
+import com.vanilegal.app.ui.PermissionStatus
 import com.vanilegal.app.ui.components.ApiKeyEditor
 import com.vanilegal.app.ui.components.ProviderSelector
 import com.vanilegal.app.ui.components.SettingsCard
@@ -470,26 +471,26 @@ private fun ApiKeysCard(
                 ApiKeyEditor(
                     label = stringResource(R.string.api_key_groq),
                     saved = settings.groqApiKey.isNotBlank(),
-                    onSave = { viewModel.saveApiKey(MainViewModel.ApiKeyField.GROQ, it) },
-                    onClear = { viewModel.saveApiKey(MainViewModel.ApiKeyField.GROQ, "") },
+                    onSave = { viewModel.saveApiKey(ApiKeyField.GROQ, it) },
+                    onClear = { viewModel.saveApiKey(ApiKeyField.GROQ, "") },
                 )
                 ApiKeyEditor(
                     label = stringResource(R.string.api_key_openai),
                     saved = settings.openAiApiKey.isNotBlank(),
-                    onSave = { viewModel.saveApiKey(MainViewModel.ApiKeyField.OPENAI, it) },
-                    onClear = { viewModel.saveApiKey(MainViewModel.ApiKeyField.OPENAI, "") },
+                    onSave = { viewModel.saveApiKey(ApiKeyField.OPENAI, it) },
+                    onClear = { viewModel.saveApiKey(ApiKeyField.OPENAI, "") },
                 )
                 ApiKeyEditor(
                     label = stringResource(R.string.api_key_sarvam),
                     saved = settings.sarvamApiKey.isNotBlank(),
-                    onSave = { viewModel.saveApiKey(MainViewModel.ApiKeyField.SARVAM, it) },
-                    onClear = { viewModel.saveApiKey(MainViewModel.ApiKeyField.SARVAM, "") },
+                    onSave = { viewModel.saveApiKey(ApiKeyField.SARVAM, it) },
+                    onClear = { viewModel.saveApiKey(ApiKeyField.SARVAM, "") },
                 )
                 ApiKeyEditor(
                     label = stringResource(R.string.api_key_gemini),
                     saved = settings.geminiApiKey.isNotBlank(),
-                    onSave = { viewModel.saveApiKey(MainViewModel.ApiKeyField.GEMINI, it) },
-                    onClear = { viewModel.saveApiKey(MainViewModel.ApiKeyField.GEMINI, "") },
+                    onSave = { viewModel.saveApiKey(ApiKeyField.GEMINI, it) },
+                    onClear = { viewModel.saveApiKey(ApiKeyField.GEMINI, "") },
                 )
             }
         }

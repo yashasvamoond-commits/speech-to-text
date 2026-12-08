@@ -87,8 +87,9 @@ class AudioRecorderManager(
             )
             if (minBuffer <= 0) throw AudioRecordingException("Microphone buffer is unavailable")
 
-            val activeRecorder = createRecorder(MediaRecorder.AudioSource.VOICE_RECOGNITION, minBuffer)
-                ?: createRecorder(MediaRecorder.AudioSource.MIC, minBuffer)
+            val requestedBufferSize = maxOf(minBuffer * 2, 4_096)
+            val activeRecorder = createRecorder(MediaRecorder.AudioSource.VOICE_RECOGNITION, requestedBufferSize)
+                ?: createRecorder(MediaRecorder.AudioSource.MIC, requestedBufferSize)
                 ?: throw AudioRecordingException("Microphone could not be initialized")
             recorder = activeRecorder
 
@@ -109,6 +110,7 @@ class AudioRecorderManager(
                 sensitivity = sensitivity,
                 autoStopEnabled = autoStopEnabled,
                 silenceDurationMs = silenceDurationMs,
+                bufferSize = requestedBufferSize,
             )
             session = newSession
             _isRecording.value = true
@@ -156,7 +158,7 @@ class AudioRecorderManager(
     fun release() = cancel()
 
     private fun record(current: Session) {
-        val buffer = ShortArray(maxOf(512, current.recorder.bufferSize / 2))
+        val buffer = ShortArray(maxOf(512, current.bufferSize / 2))
         val encoded = ByteArray(buffer.size * 2)
         val byteBuffer = ByteBuffer.wrap(encoded).order(ByteOrder.LITTLE_ENDIAN)
         val vad = if (current.autoStopEnabled) {
@@ -236,8 +238,7 @@ class AudioRecorderManager(
     }
 
     @SuppressLint("MissingPermission")
-    private fun createRecorder(source: Int, minBuffer: Int): AudioRecord? = runCatching {
-        val bufferSize = maxOf(minBuffer * 2, 4_096)
+    private fun createRecorder(source: Int, bufferSize: Int): AudioRecord? = runCatching {
         val recorder = AudioRecord(
             source,
             SAMPLE_RATE,
@@ -308,6 +309,7 @@ class AudioRecorderManager(
         val sensitivity: Int,
         val autoStopEnabled: Boolean,
         val silenceDurationMs: Long,
+        val bufferSize: Int,
     ) {
         val stopRequested = AtomicBoolean(false)
         val cancelled = AtomicBoolean(false)

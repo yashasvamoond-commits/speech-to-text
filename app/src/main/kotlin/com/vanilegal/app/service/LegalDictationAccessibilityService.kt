@@ -5,7 +5,6 @@ import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.os.Build
 import android.os.Bundle
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
@@ -125,8 +124,8 @@ class LegalDictationAccessibilityService : AccessibilityService() {
 
             val arguments = Bundle().apply {
                 putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, restored)
-                putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START, injection.originalSelection)
-                putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END, injection.originalSelection)
+                putInt(ARG_SELECTION_START, injection.originalSelection)
+                putInt(ARG_SELECTION_END, injection.originalSelection)
             }
             val success = node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, arguments)
             if (success) {
@@ -171,15 +170,15 @@ class LegalDictationAccessibilityService : AccessibilityService() {
         )
         val arguments = Bundle().apply {
             putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, plan.replacement)
-            putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START, plan.insertionEnd)
-            putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END, plan.insertionEnd)
+            putInt(ARG_SELECTION_START, plan.insertionEnd)
+            putInt(ARG_SELECTION_END, plan.insertionEnd)
         }
         val success = node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, arguments)
         if (!success) return false
 
         val selectionArguments = Bundle().apply {
-            putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START, plan.insertionEnd)
-            putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END, plan.insertionEnd)
+            putInt(ARG_SELECTION_START, plan.insertionEnd)
+            putInt(ARG_SELECTION_END, plan.insertionEnd)
         }
         node.performAction(AccessibilityNodeInfo.ACTION_SET_SELECTION, selectionArguments)
         lastInjection = LastInjection(
@@ -204,13 +203,6 @@ class LegalDictationAccessibilityService : AccessibilityService() {
         }
         if (!autoPasteFallback) return InjectionOutcome.ClipboardReady
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            performGlobalAction(GLOBAL_ACTION_PASTE)
-        ) {
-            _pendingPaste.value = null
-            return InjectionOutcome.Pasted
-        }
-
         val node = findEditableNode()
         if (node != null) {
             try {
@@ -223,14 +215,9 @@ class LegalDictationAccessibilityService : AccessibilityService() {
             }
         }
 
-        // If the clipboard changed while the overlay was visible, make one final attempt.
-        if (!alreadyPending && copyToClipboard(text) &&
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            performGlobalAction(GLOBAL_ACTION_PASTE)
-        ) {
-            _pendingPaste.value = null
-            return InjectionOutcome.Pasted
-        }
+        // Custom canvases may reject ACTION_PASTE. Keep the clipboard and pending text so
+        // the overlay can offer a one-tap retry after the user focuses the document again.
+        if (!alreadyPending) copyToClipboard(text)
         return InjectionOutcome.PasteBlocked
     }
 
@@ -267,7 +254,7 @@ class LegalDictationAccessibilityService : AccessibilityService() {
                 return node
             }
             for (index in 0 until node.childCount) {
-                val child = runCatching { node.getChildAt(index) }.getOrNull()
+                val child = runCatching { node.getChild(index) }.getOrNull()
                 if (child != null) queue.add(child)
             }
             recycle(node)
@@ -324,6 +311,12 @@ class LegalDictationAccessibilityService : AccessibilityService() {
 
     companion object {
         private const val MAX_NODE_VISITS = 400
+        // These framework Bundle keys are stable but are not exposed as public constants
+        // in every SDK revision.
+        private const val ARG_SELECTION_START =
+            "android.view.accessibility.action.ARGUMENT_SELECTION_START"
+        private const val ARG_SELECTION_END =
+            "android.view.accessibility.action.ARGUMENT_SELECTION_END"
 
         @Volatile
         private var instance: LegalDictationAccessibilityService? = null

@@ -12,7 +12,6 @@ import android.content.pm.ServiceInfo
 import android.content.res.Configuration
 import android.graphics.PixelFormat
 import android.os.Build
-import android.os.IBinder
 import android.os.PowerManager
 import android.provider.Settings
 import android.view.Gravity
@@ -25,15 +24,15 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleService
-import androidx.lifecycle.ViewTreeLifecycleOwner
-import androidx.lifecycle.ViewTreeViewModelStoreOwner
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
-import androidx.savedstate.ViewTreeSavedStateRegistryOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.vanilegal.app.MainActivity
 import com.vanilegal.app.R
 import com.vanilegal.app.VaniLegalApplication
@@ -137,8 +136,6 @@ class FloatingOverlayService : LifecycleService(), ViewModelStoreOwner, SavedSta
         return START_STICKY
     }
 
-    override fun onBind(intent: Intent?): IBinder? = null
-
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         clampOverlayIntoDisplay()
@@ -150,10 +147,10 @@ class FloatingOverlayService : LifecycleService(), ViewModelStoreOwner, SavedSta
         releaseWakeLock()
         overlayView?.let { view ->
             runCatching { windowManager.removeView(view) }
-            ViewTreeLifecycleOwner.set(view, null)
-            ViewTreeSavedStateRegistryOwner.set(view, null)
-            ViewTreeViewModelStoreOwner.set(view, null)
-            view.dispose()
+            view.setViewTreeLifecycleOwner(null)
+            view.setViewTreeSavedStateRegistryOwner(null)
+            view.setViewTreeViewModelStoreOwner(null)
+            view.disposeComposition()
         }
         overlayView = null
         serviceScope.cancel()
@@ -383,9 +380,9 @@ class FloatingOverlayService : LifecycleService(), ViewModelStoreOwner, SavedSta
         layoutParams.y = initialPosition.second
 
         val view = ComposeView(this).apply {
-            ViewTreeLifecycleOwner.set(this, this@FloatingOverlayService)
-            ViewTreeSavedStateRegistryOwner.set(this, this@FloatingOverlayService)
-            ViewTreeViewModelStoreOwner.set(this, this@FloatingOverlayService)
+            setViewTreeLifecycleOwner(this@FloatingOverlayService)
+            setViewTreeSavedStateRegistryOwner(this@FloatingOverlayService)
+            setViewTreeViewModelStoreOwner(this@FloatingOverlayService)
             addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
                 clampOverlayIntoDisplay()
             }
