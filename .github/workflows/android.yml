@@ -27,12 +27,22 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build, test, and lint
-        run: >
-          ./gradlew --no-daemon --stacktrace
-          :app:assembleDebug
-          :app:assembleRelease
-          :app:testDebugUnitTest
-          :app:lintDebug
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon --stacktrace \
+            :app:assembleDebug \
+            :app:assembleRelease \
+            :app:testDebugUnitTest \
+            :app:lintDebug 2>&1 | tee build-output.txt
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: VaniLegal-build-log
+          path: build-output.txt
+          if-no-files-found: ignore
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
