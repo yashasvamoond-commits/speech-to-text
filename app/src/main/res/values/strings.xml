@@ -4,6 +4,7 @@
     <string name="app_name_hindi">वाणी लीगल</string>
     <string name="accessibility_service_label">VaniLegal Dictation</string>
     <string name="accessibility_service_description">Inserts VaniLegal dictation at the cursor in WPS Office, Microsoft Word, Google Docs, WhatsApp, and other text fields. Text is sent only to the speech and language providers you configure.</string>
+    <string name="accessibility_settings_unavailable">Could not open Accessibility settings automatically. Open Settings > Accessibility > Installed apps and enable VaniLegal Dictation.</string>
 
     <string name="nav_setup">Setup</string>
     <string name="nav_dashboard">Dashboard</string>

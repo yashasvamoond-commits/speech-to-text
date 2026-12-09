@@ -4,6 +4,7 @@
     <string name="app_name_hindi">वाणी लीगल</string>
     <string name="accessibility_service_label">वाणी लीगल डिक्टेशन</string>
     <string name="accessibility_service_description">WPS Office, Microsoft Word, Google Docs, WhatsApp और अन्य टेक्स्ट फ़ील्ड में कर्सर के स्थान पर वाणी लीगल का बोला हुआ पाठ डालता है। पाठ केवल आपके चुने हुए वाक् और भाषा प्रदाताओं को भेजा जाता है।</string>
+    <string name="accessibility_settings_unavailable">Accessibility सेटिंग अपने आप नहीं खुल सकी। सेटिंग > Accessibility > Installed apps में जाकर VaniLegal Dictation चालू करें।</string>
     <string name="nav_setup">सेटअप</string>
     <string name="nav_dashboard">डैशबोर्ड</string>
     <string name="nav_dictionary">कानूनी शब्द</string>
